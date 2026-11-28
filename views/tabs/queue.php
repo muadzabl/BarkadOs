@@ -12,6 +12,12 @@
             <span id="queue-live-badge" class="hidden items-center gap-1.5 text-[10px] font-bold text-em-400 bg-em-500/10 border border-em-500/25 rounded-full px-2.5 py-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-em-400 animate-pulse inline-block"></span> LIVE
             </span>
+            <button onclick="window.open('public/antrean/booking.php','_blank')" class="btn-ghost text-xs text-amber-400 hover:text-amber-300" title="Buka Halaman Booking Pelanggan">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Halaman Booking
+            </button>
+            <button onclick="copyBookingLink()" class="btn-ghost text-xs text-sky-400 hover:text-sky-300" title="Salin Link Booking Pelanggan">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i> Salin Link
+            </button>
             <button onclick="window.open('public/antrean/display.php','_blank')" class="btn-ghost text-xs" title="Buka layar display pelanggan">
                 <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Layar Display
             </button>

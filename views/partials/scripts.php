@@ -1203,6 +1203,16 @@
         }
     }
 
+    function copyBookingLink() {
+        const rootPath = window.location.pathname.replace(/\/index\.php$/, '').replace(/\/$/, '');
+        const url = window.location.origin + rootPath + '/public/antrean/booking.php';
+        navigator.clipboard.writeText(url).then(() => {
+            showToast('📋 Link booking pelanggan berhasil disalin!', 'success');
+        }).catch(() => {
+            prompt('Salin link booking online pelanggan:', url);
+        });
+    }
+
     async function openQueueModal() {
         if (!cachedServices.length || !cachedBarbers.length) {
             await loadCatalogs();

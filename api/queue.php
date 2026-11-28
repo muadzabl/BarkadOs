@@ -81,8 +81,10 @@ if ($method === 'PUT') {
     if (!in_array($status, $allowed)) sendJsonResponse(false, 'Status tidak valid.', null, 400);
 
     if ($status === 'serving') {
-        // Increment call_event_id to trigger display page sound + update
-        $db->prepare("UPDATE queue SET status = ?, call_event_id = IFNULL(call_event_id, 0) + 1 WHERE id = ?")->execute([$status, $id]);
+        // Ambil call_event_id tertinggi hari ini + 1 agar setiap panggilan selalu memicu SSE broadcast
+        $stmtMax = $db->query("SELECT COALESCE(MAX(call_event_id), 0) + 1 FROM queue WHERE DATE(created_at) = CURDATE()");
+        $nextCallId = (int)$stmtMax->fetchColumn();
+        $db->prepare("UPDATE queue SET status = ?, call_event_id = ? WHERE id = ?")->execute([$status, $nextCallId, $id]);
     } else {
         $db->prepare("UPDATE queue SET status = ? WHERE id = ?")->execute([$status, $id]);
     }
