@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERD – Sistem Manajemen Barbershop | Notasi Chen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0d0f1a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a5b4fc, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+    .legend-item svg { flex-shrink: 0; }
+
+    /* ── Canvas wrapper ── */
+    .canvas-wrapper {
+      background: linear-gradient(145deg, #111827 0%, #0f172a 100%);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow:
+        0 0 80px rgba(99,102,241,0.08),
+        0 4px 32px rgba(0,0,0,0.6);
+      overflow: auto;
+      max-width: 100%;
+    }
+
+    svg#erd {
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ── SVG element styles ── */
+    .entity rect {
+      fill: #1e1b4b;
+      stroke: #6366f1;
+      stroke-width: 2.5;
+    }
+    .entity text {
+      fill: #c7d2fe;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .attr ellipse {
+      fill: #1a2744;
+      stroke: #38bdf8;
+      stroke-width: 2;
+    }
+    .attr ellipse.pk {
+      fill: #1a2744;
+      stroke: #f59e0b;
+      stroke-width: 2;
+    }
+    .attr ellipse.fk {
+      fill: #1a2744;
+      stroke: #34d399;
+      stroke-width: 2;
+      stroke-dasharray: 5 3;
+    }
+    .attr text {
+      fill: #bae6fd;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .attr text.pk-text {
+      fill: #fcd34d;
+      text-decoration: underline;
+    }
+    .attr text.fk-text {
+      fill: #6ee7b7;
+    }
+
+    .relation polygon {
+      fill: #1a2735;
+      stroke: #a78bfa;
+      stroke-width: 2;
+    }
+    .relation text {
+      fill: #ddd6fe;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .card {
+      fill: #f0abfc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .line      { stroke: #475569; stroke-width: 1.6; fill: none; }
+    .line-attr { stroke: #38bdf8; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+    .line-fk   { stroke: #34d399; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">TPDB – Pemodelan Basis Data</div>
+  <h1>ERD Sistem Manajemen Barbershop</h1>
+  <p>Entity Relationship Diagram &middot; Notasi Chen (Chen Notation) &middot; Sinkron dengan Database Aktual</p>
+</header>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item">
+    <svg width="36" height="22"><rect x="2" y="2" width="32" height="18" rx="2" fill="#1e1b4b" stroke="#6366f1" stroke-width="2"/></svg>
+    <span>Entitas</span>
+  </div>
+  <div class="legend-item">
+    <svg width="44" height="24"><ellipse cx="22" cy="12" rx="20" ry="10" fill="#1a2744" stroke="#f59e0b" stroke-width="2"/></svg>
+    <span>Atribut Kunci (PK)</span>
+  </div>
+  <div class="legend-item">
+    <svg width="44" height="24"><ellipse cx="22" cy="12" rx="20" ry="10" fill="#1a2744" stroke="#38bdf8" stroke-width="2"/></svg>
+    <span>Atribut Biasa</span>
+  </div>
+  <div class="legend-item">
+    <svg width="44" height="24"><ellipse cx="22" cy="12" rx="20" ry="10" fill="#1a2744" stroke="#34d399" stroke-width="2" stroke-dasharray="5 3"/></svg>
+    <span>Atribut FK</span>
+  </div>
+  <div class="legend-item">
+    <svg width="44" height="30">
+      <polygon points="22,2 42,15 22,28 2,15" fill="#1a2735" stroke="#a78bfa" stroke-width="2"/>
+    </svg>
+    <span>Relasi</span>
+  </div>
+  <div class="legend-item">
+    <svg width="40" height="14"><line x1="0" y1="7" x2="40" y2="7" stroke="#475569" stroke-width="1.8"/></svg>
+    <span>Garis Hubung</span>
+  </div>
+</div>
+
+<div class="canvas-wrapper">
+<svg id="erd" width="1480" height="1120" viewBox="0 0 1480 1120" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <filter id="glow-indigo" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-violet" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <text x="740" y="32" text-anchor="middle" fill="#374151" font-family="Inter,sans-serif" font-size="11" font-weight="600" letter-spacing="2">ENTITAS &amp; RELASI - SISTEM BARBERSHOP (BARKAD OS)</text>
+
+  <!-- ══════════════════════════════════════════════════════
+       RELATION LINES (garis penghubung antar entitas)
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- User ─── Memiliki ─── Barber (horizontal, baris atas) -->
+  <line class="line" x1="490" y1="180" x2="680" y2="180"/>
+  <line class="line" x1="800" y1="180" x2="990" y2="180"/>
+
+  <!-- User ─── Mengambil ─── Queue -->
+  <line class="line" x1="380" y1="220" x2="380" y2="395"/>
+  <line class="line" x1="380" y1="455" x2="380" y2="530"/>
+  <line class="line" x1="380" y1="560" x2="630" y2="560"/>
+
+  <!-- Barber ─── Mengikutkan ─── Queue -->
+  <line class="line" x1="1100" y1="220" x2="1100" y2="395"/>
+  <line class="line" x1="1100" y1="455" x2="1100" y2="530"/>
+  <line class="line" x1="1100" y1="560" x2="850" y2="560"/>
+
+  <!-- User ─── Memproses ─── Transaction (kolom kiri vertikal) -->
+  <line class="line" x1="310" y1="205" x2="310" y2="620"/>
+  <line class="line" x1="310" y1="680" x2="310" y2="855"/>
+
+  <!-- Queue ─── Memilih ─── Service (vertikal ke bawah) -->
+  <line class="line" x1="740" y1="585" x2="740" y2="685"/>
+  <line class="line" x1="740" y1="745" x2="740" y2="855"/>
+  <!-- dari Memilih ke Service (horizontal kanan) -->
+  <line class="line" x1="820" y1="715" x2="990" y2="880"/>
+
+  <!-- Transaction ─── Berisi ─── Service (horizontal) -->
+  <line class="line" x1="490" y1="880" x2="660" y2="880"/>
+  <line class="line" x1="820" y1="880" x2="990" y2="880"/>
+
+  <!-- ══════════════════════════════════════════════════════
+       CARDINALITY LABELS
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- Memiliki: User [1] ─── [1] Barber -->
+  <text class="card" x="516" y="172" text-anchor="middle">1</text>
+  <text class="card" x="964" y="172" text-anchor="middle">1</text>
+
+  <!-- Mengambil: User [1] ─── [N] Queue -->
+  <text class="card" x="358" y="360" text-anchor="end">1</text>
+  <text class="card" x="358" y="495" text-anchor="end">N</text>
+
+  <!-- Mengikutkan: Barber [1] ─── [N] Queue -->
+  <text class="card" x="1122" y="360" text-anchor="start">1</text>
+  <text class="card" x="1122" y="495" text-anchor="start">N</text>
+
+  <!-- Memproses: User [1] ─── [N] Transaction -->
+  <text class="card" x="288" y="570" text-anchor="end">1</text>
+  <text class="card" x="288" y="760" text-anchor="end">N</text>
+
+  <!-- Memilih: Queue [N] ─── [1] Service -->
+  <text class="card" x="762" y="640" text-anchor="start">N</text>
+  <text class="card" x="762" y="810" text-anchor="start">1</text>
+
+  <!-- Berisi: Transaction [M] ─── [N] Service -->
+  <text class="card" x="548" y="870" text-anchor="middle">M</text>
+  <text class="card" x="930" y="870" text-anchor="middle">N</text>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ENTITIES
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- USER (center-left, y=180) -->
+  <g class="entity" filter="url(#glow-indigo)">
+    <rect x="270" y="155" width="220" height="50" rx="5"/>
+    <text x="380" y="187" text-anchor="middle">User (Pengguna)</text>
+  </g>
+
+  <!-- BARBER (right, y=180) -->
+  <g class="entity" filter="url(#glow-indigo)">
+    <rect x="990" y="155" width="220" height="50" rx="5"/>
+    <text x="1100" y="187" text-anchor="middle">Barber (Kapster)</text>
+  </g>
+
+  <!-- QUEUE (center, y=535) -->
+  <g class="entity" filter="url(#glow-indigo)">
+    <rect x="630" y="535" width="220" height="50" rx="5"/>
+    <text x="740" y="567" text-anchor="middle">Queue (Antrian)</text>
+  </g>
+
+  <!-- TRANSACTION (left, y=855) -->
+  <g class="entity" filter="url(#glow-indigo)">
+    <rect x="270" y="855" width="220" height="50" rx="5"/>
+    <text x="380" y="887" text-anchor="middle">Transaction</text>
+  </g>
+
+  <!-- SERVICE (right, y=855) -->
+  <g class="entity" filter="url(#glow-indigo)">
+    <rect x="990" y="855" width="220" height="50" rx="5"/>
+    <text x="1100" y="887" text-anchor="middle">Service (Layanan)</text>
+  </g>
+
+  <!-- STOCKPRODUCT (bottom-center, standalone) -->
+  <g class="entity" filter="url(#glow-indigo)">
+    <rect x="630" y="1020" width="220" height="50" rx="5"/>
+    <text x="740" y="1052" text-anchor="middle">StockProduct</text>
+  </g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       RELATION DIAMONDS
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- Memiliki: User [1] ─ Memiliki ─ [1] Barber -->
+  <g class="relation" filter="url(#glow-violet)">
+    <polygon points="740,150 800,180 740,210 680,180"/>
+    <text x="740" y="178" text-anchor="middle">Memiliki</text>
+    <text x="740" y="192" text-anchor="middle" font-size="9" fill="#94a3b8">(has)</text>
+  </g>
+
+  <!-- Mengambil: User [1] ─ Mengambil ─ [N] Queue -->
+  <g class="relation" filter="url(#glow-violet)">
+    <polygon points="380,395 455,425 380,455 305,425"/>
+    <text x="380" y="423" text-anchor="middle">Mengambil</text>
+    <text x="380" y="437" text-anchor="middle" font-size="9" fill="#94a3b8">(takes)</text>
+  </g>
+
+  <!-- Mengikutkan: Barber [1] ─ Mengikutkan ─ [N] Queue -->
+  <g class="relation" filter="url(#glow-violet)">
+    <polygon points="1100,395 1175,425 1100,455 1025,425"/>
+    <text x="1100" y="423" text-anchor="middle">Mengikutkan</text>
+    <text x="1100" y="437" text-anchor="middle" font-size="9" fill="#94a3b8">(joins)</text>
+  </g>
+
+  <!-- Memproses: User [1] ─ Memproses ─ [N] Transaction -->
+  <g class="relation" filter="url(#glow-violet)">
+    <polygon points="310,620 390,650 310,680 230,650"/>
+    <text x="310" y="648" text-anchor="middle">Memproses</text>
+    <text x="310" y="661" text-anchor="middle" font-size="9" fill="#94a3b8">(makes)</text>
+  </g>
+
+  <!-- Memilih: Queue [N] ─ Memilih ─ [1] Service -->
+  <g class="relation" filter="url(#glow-violet)">
+    <polygon points="740,685 820,715 740,745 660,715"/>
+    <text x="740" y="713" text-anchor="middle">Memilih</text>
+    <text x="740" y="726" text-anchor="middle" font-size="9" fill="#94a3b8">(selects)</text>
+  </g>
+
+  <!-- Berisi: Transaction [M] ─ Berisi ─ [N] Service -->
+  <g class="relation" filter="url(#glow-violet)">
+    <polygon points="740,848 820,880 740,912 660,880"/>
+    <text x="740" y="878" text-anchor="middle">Berisi</text>
+    <text x="740" y="891" text-anchor="middle" font-size="9" fill="#94a3b8">(contains)</text>
+  </g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ATTRIBUTES — USER
+       (id, nama, email, kata_sandi, peran, barber_id*)
+       ══════════════════════════════════════════════════════ -->
+  <!-- garis atribut -->
+  <line class="line-attr" x1="380" y1="155" x2="380" y2="95"/>
+  <line class="line-attr" x1="295" y1="168" x2="168" y2="108"/>
+  <line class="line-attr" x1="270" y1="185" x2="142" y2="185"/>
+  <line class="line-attr" x1="295" y1="202" x2="168" y2="258"/>
+  <line class="line-attr" x1="380" y1="205" x2="380" y2="260"/>
+  <!-- barber_id FK (garis hijau) -->
+  <line class="line-fk"   x1="490" y1="202" x2="590" y2="258"/>
+
+  <g class="attr"><ellipse cx="380" cy="75" rx="38" ry="18" class="pk"/><text x="380" y="79" text-anchor="middle" class="pk-text">id</text></g>
+  <g class="attr"><ellipse cx="152" cy="97" rx="40" ry="17"/><text x="152" y="101" text-anchor="middle">nama</text></g>
+  <g class="attr"><ellipse cx="118" cy="185" rx="42" ry="17"/><text x="118" y="189" text-anchor="middle">email</text></g>
+  <g class="attr"><ellipse cx="142" cy="272" rx="54" ry="17"/><text x="142" y="276" text-anchor="middle">kata_sandi</text></g>
+  <g class="attr"><ellipse cx="380" cy="275" rx="40" ry="17"/><text x="380" y="279" text-anchor="middle">peran</text></g>
+  <!-- barber_id FK -->
+  <g class="attr"><ellipse cx="610" cy="272" rx="50" ry="17" class="fk"/><text x="610" y="276" text-anchor="middle" class="fk-text">barber_id*</text></g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ATTRIBUTES — BARBER
+       (id, nama, status)
+       ══════════════════════════════════════════════════════ -->
+  <line class="line-attr" x1="1100" y1="155" x2="1100" y2="95"/>
+  <line class="line-attr" x1="1205" y1="168" x2="1326" y2="108"/>
+  <line class="line-attr" x1="1210" y1="185" x2="1350" y2="185"/>
+
+  <g class="attr"><ellipse cx="1100" cy="75" rx="38" ry="18" class="pk"/><text x="1100" y="79" text-anchor="middle" class="pk-text">id</text></g>
+  <g class="attr"><ellipse cx="1344" cy="97" rx="40" ry="17"/><text x="1344" y="101" text-anchor="middle">nama</text></g>
+  <g class="attr"><ellipse cx="1366" cy="185" rx="46" ry="17"/><text x="1366" y="189" text-anchor="middle">status</text></g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ATTRIBUTES — QUEUE
+       (id, nomor_antrian, status)
+       ══════════════════════════════════════════════════════ -->
+  <line class="line-attr" x1="740" y1="535" x2="740" y2="478"/>
+  <line class="line-attr" x1="636" y1="546" x2="550" y2="495"/>
+  <line class="line-attr" x1="844" y1="546" x2="930" y2="493"/>
+
+  <g class="attr"><ellipse cx="740" cy="459" rx="38" ry="18" class="pk"/><text x="740" y="463" text-anchor="middle" class="pk-text">id</text></g>
+  <g class="attr"><ellipse cx="522" cy="477" rx="62" ry="17"/><text x="522" y="481" text-anchor="middle">nomor_antrian</text></g>
+  <g class="attr"><ellipse cx="958" cy="476" rx="42" ry="17"/><text x="958" y="480" text-anchor="middle">status</text></g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ATTRIBUTES — TRANSACTION
+       (id, jumlah_total, metode_pembayaran)
+       Catatan: kolom 'status' TIDAK ADA di DB, sesuai implementasi
+       ══════════════════════════════════════════════════════ -->
+  <line class="line-attr" x1="270" y1="880" x2="196" y2="880"/>
+  <line class="line-attr" x1="286" y1="898" x2="210" y2="955"/>
+  <line class="line-attr" x1="380" y1="905" x2="380" y2="960"/>
+
+  <g class="attr"><ellipse cx="158" cy="880" rx="38" ry="17" class="pk"/><text x="158" y="884" text-anchor="middle" class="pk-text">id</text></g>
+  <g class="attr"><ellipse cx="196" cy="975" rx="62" ry="17"/><text x="196" y="979" text-anchor="middle">jumlah_total</text></g>
+  <g class="attr"><ellipse cx="380" cy="977" rx="76" ry="17"/><text x="380" y="981" text-anchor="middle">metode_pembayaran</text></g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ATTRIBUTES — SERVICE
+       (id, nama, harga, komisi_default)
+       Catatan: komisi disimpan di services, bukan di barbers
+       Catatan: 'durasi' TIDAK ADA di DB
+       ══════════════════════════════════════════════════════ -->
+  <line class="line-attr" x1="1100" y1="855" x2="1100" y2="798"/>
+  <line class="line-attr" x1="1205" y1="864" x2="1318" y2="815"/>
+  <line class="line-attr" x1="1210" y1="880" x2="1350" y2="880"/>
+  <line class="line-attr" x1="1205" y1="897" x2="1318" y2="958"/>
+
+  <g class="attr"><ellipse cx="1100" cy="779" rx="38" ry="18" class="pk"/><text x="1100" y="783" text-anchor="middle" class="pk-text">id</text></g>
+  <g class="attr"><ellipse cx="1344" cy="801" rx="40" ry="17"/><text x="1344" y="805" text-anchor="middle">nama</text></g>
+  <g class="attr"><ellipse cx="1368" cy="880" rx="42" ry="17"/><text x="1368" y="884" text-anchor="middle">harga</text></g>
+  <g class="attr"><ellipse cx="1348" cy="975" rx="66" ry="17"/><text x="1348" y="979" text-anchor="middle">komisi_default</text></g>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ATTRIBUTES — STOCKPRODUCT (standalone / independen)
+       (id, nama, stok, satuan, harga, kategori)
+       ══════════════════════════════════════════════════════ -->
+  <text x="740" y="1007" text-anchor="middle" fill="#4b5563" font-size="11" font-family="Inter,sans-serif" font-style="italic">* Entitas Independen — manajemen stok terpisah dari transaksi</text>
+
+  <line class="line-attr" x1="740" y1="1020" x2="740" y2="960"/>
+  <line class="line-attr" x1="638" y1="1032" x2="556" y2="980"/>
+  <line class="line-attr" x1="636" y1="1052" x2="538" y2="1052"/>
+  <line class="line-attr" x1="842" y1="1032" x2="922" y2="978"/>
+  <line class="line-attr" x1="844" y1="1053" x2="958" y2="1055"/>
+  <line class="line-attr" x1="740" y1="1070" x2="740" y2="1108"/>
+
+  <g class="attr"><ellipse cx="740"  cy="942"  rx="38" ry="18" class="pk"/><text x="740"  y="946"  text-anchor="middle" class="pk-text">id</text></g>
+  <g class="attr"><ellipse cx="520"  cy="965"  rx="40" ry="17"/><text x="520"  y="969"  text-anchor="middle">nama</text></g>
+  <g class="attr"><ellipse cx="504"  cy="1055" rx="42" ry="17"/><text x="504"  y="1059" text-anchor="middle">stok</text></g>
+  <g class="attr"><ellipse cx="958"  cy="963"  rx="46" ry="17"/><text x="958"  y="967"  text-anchor="middle">harga</text></g>
+  <g class="attr"><ellipse cx="980"  cy="1057" rx="52" ry="17"/><text x="980"  y="1061" text-anchor="middle">kategori</text></g>
+  <g class="attr"><ellipse cx="740"  cy="1110" rx="44" ry="17"/><text x="740"  y="1114" text-anchor="middle">satuan</text></g>
+
+
+  <!-- Footer -->
+  <text x="740" y="1098" text-anchor="middle" fill="#1f2937" font-size="11" font-family="Inter,sans-serif">ERD - Sistem Barbershop (BARKAD OS) · Notasi Chen · TPDB 2026</text>
+
+</svg>
+</div>
+
+<div style="margin-top:32px;text-align:center;color:#475569;font-size:13px;line-height:1.9;">
+  <p><strong style="color:#a5b4fc;">Entitas (6):</strong> User &middot; Barber &middot; Queue &middot; Transaction &middot; Service &middot; StockProduct</p>
+  <p><strong style="color:#a78bfa;">Relasi (5):</strong> Memiliki (1:1) &middot; Mengambil (1:N) &middot; Mengikutkan (1:N) &middot; Memproses (1:N) &middot; Memilih (N:1) &middot; Berisi (M:N)</p>
+  <p style="margin-top:8px;color:#6ee7b7;font-size:11px;">* barber_id di User = FK (atribut derivasi dari relasi Memiliki) &nbsp;|&nbsp; komisi_default ada di Service, bukan di Barber</p>
+  <p style="margin-top:4px;color:#334155;font-size:11px;">Dibuat dengan SVG murni · Notasi Chen · &copy; BARDIR / BARKAD OS Barbershop System 2026</p>
+</div>
+
+</body>
+</html>
