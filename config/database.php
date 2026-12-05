@@ -3,10 +3,10 @@
 
 date_default_timezone_set('Asia/Jakarta');
 
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'barberos_db');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_NAME', getenv('DB_NAME') ?: 'barberos_db');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
 class Database {
@@ -19,6 +19,7 @@ class Database {
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
+                PDO::ATTR_STRINGIFY_FETCHES  => false,
                 PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+07:00'"
             ];
 

@@ -7,8 +7,17 @@ header('Content-Type: application/json; charset=utf-8');
 try {
     $db = Database::getConnection();
     
-    // Check tables
-    $tables = ['users', 'barbers', 'services', 'transactions', 'transaction_details'];
+    // Periksa seluruh tabel utama sistem
+    $tables = [
+        'users',
+        'barbers',
+        'services',
+        'transactions',
+        'transaction_details',
+        'stock_products',
+        'stock_logs',
+        'queue',
+    ];
     $tableCounts = [];
     
     foreach ($tables as $tbl) {

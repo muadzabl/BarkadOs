@@ -1,7 +1,6 @@
 -- ==========================================================
 -- BARDIR (BARKAD OS) - Barbershop Operation & Payroll System
--- Database Schema — Versi Final (Sinkron dengan Database Aktual)
--- Dibuat: 2026-10-22 | Revisi: Sinkronisasi ERD & Implementasi
+-- Database Schema — Revisi Optimalisasi Indeks & Sinkronisasi SSE
 -- ==========================================================
 
 CREATE DATABASE IF NOT EXISTS `barberos_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -85,6 +84,8 @@ CREATE TABLE `transactions` (
     `cashier_id`       BIGINT UNSIGNED NOT NULL,
     `created_at`       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at`       TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_transactions_created_at` (`created_at`),
+    INDEX `idx_transactions_payment` (`payment_method`),
     CONSTRAINT `fk_transactions_cashier` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -100,6 +101,7 @@ CREATE TABLE `transaction_details` (
     `service_price`            DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Harga layanan saat transaksi',
     `barber_commission_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Komisi kapster saat transaksi',
     `created_at`               TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_details_barber_created` (`barber_id`, `created_at`),
     CONSTRAINT `fk_details_transaction` FOREIGN KEY (`transaction_id`) REFERENCES `transactions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `fk_details_service`     FOREIGN KEY (`service_id`)     REFERENCES `services` (`id`)     ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT `fk_details_barber`      FOREIGN KEY (`barber_id`)      REFERENCES `barbers` (`id`)      ON DELETE RESTRICT ON UPDATE CASCADE
@@ -146,12 +148,43 @@ CREATE TABLE `queue` (
     `barber_id`    BIGINT UNSIGNED DEFAULT NULL COMMENT 'Kapster yang diminta (opsional)',
     `service_id`   BIGINT UNSIGNED DEFAULT NULL COMMENT 'Layanan yang dipilih (opsional)',
     `service_note` VARCHAR(255) DEFAULT NULL,
-    `status`       ENUM('waiting', 'serving', 'done', 'skipped') NOT NULL DEFAULT 'waiting',
-    `created_at`   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    `updated_at`   TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `status`        ENUM('waiting', 'serving', 'done', 'skipped') NOT NULL DEFAULT 'waiting',
+    `call_event_id` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Penanda trigger notifikasi panggilan SSE',
+    `created_at`    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_queue_status_created` (`status`, `created_at`),
+    INDEX `idx_queue_call_event` (`call_event_id`),
     CONSTRAINT `fk_queue_barber`  FOREIGN KEY (`barber_id`)  REFERENCES `barbers` (`id`)  ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT `fk_queue_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================================
+-- DATABASE VIEWS (Rekapitulasi & Monitoring)
+-- ==========================================================
+CREATE OR REPLACE VIEW `v_rekap_komisi_kapster` AS
+SELECT
+    b.id AS barber_id,
+    b.name AS barber_name,
+    b.status AS barber_status,
+    DATE(t.created_at) AS tanggal,
+    COUNT(td.id) AS total_layanan,
+    COALESCE(SUM(td.service_price), 0) AS total_omset,
+    COALESCE(SUM(td.barber_commission_amount), 0) AS total_komisi
+FROM barbers b
+LEFT JOIN transaction_details td ON b.id = td.barber_id
+LEFT JOIN transactions t ON td.transaction_id = t.id
+GROUP BY b.id, b.name, b.status, DATE(t.created_at);
+
+CREATE OR REPLACE VIEW `v_stok_menipis` AS
+SELECT
+    id,
+    name,
+    category,
+    unit,
+    stock_qty,
+    min_stock
+FROM stock_products
+WHERE stock_qty <= min_stock;
 
 -- ==========================================================
 -- DATA AWAL (SEED)
