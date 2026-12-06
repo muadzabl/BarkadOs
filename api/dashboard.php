@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // api/dashboard.php - Multi-Period Analytics & Live Tracker
 // Role-based: Owner/Kasir = full stats | Kapster = personal performance only
 require_once __DIR__ . '/../config/database.php';
