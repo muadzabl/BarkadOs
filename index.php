@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/CommissionService.php';
 if (isset($_SESSION['user']['id'])) {
     try {
         $db = Database::getConnection();
-        $stmtMe = $db->prepare("SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1");
+        $stmtMe = $db->prepare("SELECT id, name, email, role, barber_id FROM users WHERE id = ? LIMIT 1");
         $stmtMe->execute([$_SESSION['user']['id']]);
         $fresh = $stmtMe->fetch();
         if ($fresh) {

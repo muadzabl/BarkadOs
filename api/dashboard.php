@@ -3,6 +3,7 @@
 // Role-based: Owner/Kasir = full stats | Kapster = personal performance only
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/CommissionService.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -116,7 +117,22 @@ try {
 
     $todayRevenue    = (float)$todayStats['total_revenue'];
     $todayCommission = (float)$commissionStats['total_barber_payout'];
-    $todayNetOwner   = $todayRevenue - $todayCommission;
+    $todayNetOwner   = CommissionService::ownerNet($todayRevenue, $todayCommission);
+
+    $stmtPay = $db->prepare("
+        SELECT payment_method, COALESCE(SUM(total_amount), 0) as total
+        FROM transactions
+        WHERE DATE(created_at) = ?
+        GROUP BY payment_method
+    ");
+    $stmtPay->execute([$today]);
+    $payBreakdown = ['cash' => 0.0, 'qris' => 0.0, 'transfer' => 0.0, 'debit' => 0.0];
+    foreach ($stmtPay->fetchAll() as $p) {
+        $m = $p['payment_method'];
+        if (isset($payBreakdown[$m])) {
+            $payBreakdown[$m] = (float)$p['total'];
+        }
+    }
 
     $stmtBarberPerf = $db->prepare("
         SELECT b.id, b.name,
@@ -148,7 +164,9 @@ try {
         ORDER BY period_key ASC
     ");
     $dailyRaw  = $stmtDaily->fetchAll();
-    $dailyData = array_map(fn($r) => array_merge($r, ['net_owner' => (float)$r['gross_revenue'] - (float)$r['total_commission']]), $dailyRaw);
+    $dailyData = array_map(fn($r) => array_merge($r, [
+        'net_owner' => CommissionService::ownerNet((float)$r['gross_revenue'], (float)$r['total_commission'])
+    ]), $dailyRaw);
 
     $stmtMonthly = $db->prepare("
         SELECT DATE_FORMAT(t.created_at, '%Y-%m') as period_key,
@@ -165,7 +183,9 @@ try {
     ");
     $stmtMonthly->execute([$currentYear]);
     $monthlyRaw  = $stmtMonthly->fetchAll();
-    $monthlyData = array_map(fn($r) => array_merge($r, ['net_owner' => (float)$r['gross_revenue'] - (float)$r['total_commission']]), $monthlyRaw);
+    $monthlyData = array_map(fn($r) => array_merge($r, [
+        'net_owner' => CommissionService::ownerNet((float)$r['gross_revenue'], (float)$r['total_commission'])
+    ]), $monthlyRaw);
 
     $stmtYearly = $db->query("
         SELECT CAST(YEAR(t.created_at) AS CHAR) as period_key,
@@ -180,7 +200,9 @@ try {
         ORDER BY period_key ASC
     ");
     $yearlyRaw  = $stmtYearly->fetchAll();
-    $yearlyData = array_map(fn($r) => array_merge($r, ['net_owner' => (float)$r['gross_revenue'] - (float)$r['total_commission']]), $yearlyRaw);
+    $yearlyData = array_map(fn($r) => array_merge($r, [
+        'net_owner' => CommissionService::ownerNet((float)$r['gross_revenue'], (float)$r['total_commission'])
+    ]), $yearlyRaw);
 
     sendJsonResponse(true, 'Data dashboard berhasil dimuat.', [
         'mode'    => 'full',
@@ -189,7 +211,8 @@ try {
             'today_gross_revenue'     => $todayRevenue,
             'today_commission_payout' => $todayCommission,
             'today_net_owner'         => $todayNetOwner,
-            'today_discount'          => (float)$todayStats['total_discount']
+            'today_discount'          => (float)$todayStats['total_discount'],
+            'payment_breakdown'       => $payBreakdown,
         ],
         'barber_performances' => $barberPerformances,
         'charts' => ['daily' => $dailyData, 'monthly' => $monthlyData, 'yearly' => $yearlyData]

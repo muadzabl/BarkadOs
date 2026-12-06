@@ -442,6 +442,7 @@
 
             // ── Toggle UI elements berdasarkan role ──
             const kpiFull    = document.getElementById('kpi-full');
+            const payStrip   = document.getElementById('payment-breakdown-strip');
             const kpiKapster = document.getElementById('kpi-kapster');
             const leaderboard = document.getElementById('barber-leaderboard');
             const kapQueue   = document.getElementById('kapster-queue-panel');
@@ -453,6 +454,7 @@
             if (isKapster) {
                 // Sembunyikan elemen yang tidak boleh dilihat kapster
                 if (kpiFull)    kpiFull.classList.add('hidden');
+                if (payStrip)   payStrip.classList.add('hidden');
                 if (leaderboard) leaderboard.classList.add('hidden');
                 if (posBtn)     posBtn.classList.add('hidden');
                 // Tampilkan elemen kapster
@@ -494,6 +496,7 @@
             } else {
                 // MODE FULL (owner / kasir)
                 if (kpiFull)    kpiFull.classList.remove('hidden');
+                if (payStrip)   payStrip.classList.remove('hidden');
                 if (kpiKapster) kpiKapster.classList.add('hidden');
                 if (leaderboard) leaderboard.classList.remove('hidden');
                 if (kapQueue)   kapQueue.classList.add('hidden');
@@ -506,6 +509,14 @@
                 document.getElementById('stat-revenue').innerText    = formatRp(data.summary.today_gross_revenue);
                 document.getElementById('stat-commission').innerText = formatRp(data.summary.today_commission_payout);
                 document.getElementById('stat-net').innerText        = formatRp(data.summary.today_net_owner);
+
+                const pb = data.summary.payment_breakdown || {};
+                const cashEl  = document.getElementById('pay-cash-total');
+                const qrisEl  = document.getElementById('pay-qris-total');
+                const otherEl = document.getElementById('pay-other-total');
+                if (cashEl)  cashEl.innerText  = formatRp(pb.cash || 0);
+                if (qrisEl)  qrisEl.innerText  = formatRp(pb.qris || 0);
+                if (otherEl) otherEl.innerText = formatRp((pb.transfer || 0) + (pb.debit || 0));
 
                 const bc = document.getElementById('barber-cards-container');
                 if (!data.barber_performances.length) {

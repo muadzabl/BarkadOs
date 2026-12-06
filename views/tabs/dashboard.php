@@ -59,6 +59,22 @@
         </div>
     </div>
 
+    <!-- ── Ringkasan Metode Pembayaran Hari Ini (OWNER / KASIR) ── -->
+    <div id="payment-breakdown-strip" class="grid grid-cols-3 gap-3">
+        <div class="card-sm px-4 py-3 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Tunai</span>
+            <span class="text-xs sm:text-sm font-bold text-emerald-400 font-mono" id="pay-cash-total">Rp 0</span>
+        </div>
+        <div class="card-sm px-4 py-3 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">QRIS</span>
+            <span class="text-xs sm:text-sm font-bold text-sky-400 font-mono" id="pay-qris-total">Rp 0</span>
+        </div>
+        <div class="card-sm px-4 py-3 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Transfer / Debit</span>
+            <span class="text-xs sm:text-sm font-bold text-amber-400 font-mono" id="pay-other-total">Rp 0</span>
+        </div>
+    </div>
+
     <!-- ── KPI Cards: KAPSTER (hanya kinerja pribadi) ── -->
     <div id="kpi-kapster" class="hidden grid grid-cols-2 gap-3">
         <div class="card p-4">
