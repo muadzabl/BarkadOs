@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Mengelola antrean pelanggan, booking publik, display layar, dan stream SSE.
+ */
 class QueueController extends Controller
 {
     public function bookingPage(): View
