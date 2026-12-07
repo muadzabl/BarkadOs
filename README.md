@@ -1,128 +1,66 @@
-# BARKAD OS (Barbershop Operation & Digital System) 💈
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Sistem Operasional, Kasir (POS), Antrean, dan Penggajian Komisi Barbershop Modern berbasis Web.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-> ⚠️ **[Revisi v2.0 — 2026-10-18]** Backend bermigrasi dari PHP Native ke **Laravel 11.x** sesuai catatan dosen penguji. Penambahan modul Kapster (F-KAP-01, F-KAP-02) dan Pelanggan (F-CUS-01, F-CUS-02, F-CUS-03).
+## About Laravel
 
----
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## 🌟 Fitur Utama Sistem
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-1. **Sistem Login & Hak Akses (Role-Based Access Control):**
-   - **Owner:** Kendali penuh — manajemen kapster, harga layanan, komisi, akun kasir, dan laporan omset.
-   - **Kasir:** Pencatatan transaksi POS harian dan pemilihan metode pembayaran.
-   - **Kapster:** ⭐ *[BARU]* Dashboard performa & komisi personal + monitor antrean job.
-   - **Pelanggan:** ⭐ *[BARU]* Akses publik — katalog layanan, layar antrean real-time, struk digital.
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-2. **Manajemen Pegawai / Kapster (CRUD Lengkap):**
-   - Tambah kapster baru (Nama, Nomor WhatsApp, Status).
-   - Edit status keaktifan kapster (Aktif / Non-Aktif / Cuti).
-   - Hapus / Arsipkan data kapster.
+## Learning Laravel
 
-3. **Manajemen Layanan & Tarif Komisi Fleksibel (CRUD Lengkap):**
-   - Tambah dan edit menu layanan potong rambut / perawatan.
-   - Atur harga jual ke pelanggan dan tarif komisi hak kapster (Rp) secara dinamis.
-   - Perhitungan otomatis bagi hasil: `Pemasukan Bersih Owner = Harga Layanan - Komisi Kapster`.
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-4. **Kasir POS & Fitur Diskon / Promo:**
-   - Input transaksi multi-layanan (satu pelanggan, beberapa layanan/kapster).
-   - Input potongan diskon (Rp) yang otomatis memotong total tagihan.
-   - Pilihan metode bayar: Cash, QRIS, Transfer Bank, Kartu Debit.
+You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
 
-5. **Automated Payroll & Live Revenue Tracker:**
-   - Laporan perolehan komisi kapster berdasarkan filter rentang tanggal.
-   - Rekap performa harian jumlah kepala yang dicukur per kapster.
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-6. **⭐ [BARU] Dashboard Performa & Komisi Kapster (F-KAP-01):**
-   - Kapster melihat jumlah pelanggan yang dilayani dan akumulasi komisi pribadi secara real-time.
+## Laravel Sponsors
 
-7. **⭐ [BARU] Monitor Antrean Kapster (F-KAP-02):**
-   - Kapster melihat daftar antrean pelanggan yang dialokasikan kepadanya beserta statusnya.
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-8. **⭐ [BARU] Katalog Layanan Publik (F-CUS-01):**
-   - Pelanggan melihat menu dan harga layanan secara transparan tanpa perlu login.
+### Premium Partners
 
-9. **⭐ [BARU] Layar Antrean Real-Time (F-CUS-02):**
-   - Pelanggan memantau nomor antrean berjalan melalui layar tampilan publik.
+- **[Vehikl](https://vehikl.com/)**
+- **[Tighten Co.](https://tighten.co)**
+- **[WebReinvent](https://webreinvent.com/)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
+- **[Cyber-Duck](https://cyber-duck.co.uk)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Jump24](https://jump24.co.uk)**
+- **[Redberry](https://redberry.international/laravel/)**
+- **[Active Logic](https://activelogic.com)**
+- **[byte5](https://byte5.de)**
+- **[OP.GG](https://op.gg)**
 
-10. **⭐ [BARU] Struk Pembayaran Digital (F-CUS-03):**
-    - Pelanggan menerima bukti pembayaran (cetak fisik atau QR digital) setelah checkout.
+## Contributing
 
----
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-## 🛠️ Tech Stack
+## Code of Conduct
 
-| Layer | Teknologi | Keterangan |
-|-------|-----------|------------|
-| **Backend** | **Laravel 11.x** | ⚠️ REVISI dari PHP Native — MVC, Eloquent ORM, Sanctum Auth |
-| Bahasa | PHP >= 8.2 | Persyaratan minimum Laravel 11.x |
-| Database | MySQL 8.x | Laravel Migrations & Seeders |
-| Template | Blade Engine | Bawaan Laravel |
-| Styling | Bootstrap 5 + Vanilla CSS | — |
-| JavaScript | Alpine.js / Vanilla JS | Real-time polling AJAX |
-| Dev Server | Laragon (Windows) | — |
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
----
+## Security Vulnerabilities
 
-## 📂 Struktur Direktori Proyek (Laravel 11.x)
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-```text
-BARDIR/
-├── app/
-│   ├── Http/Controllers/
-│   │   ├── Auth/AuthController.php          # Login, Logout, Session
-│   │   ├── OwnerController.php              # Dashboard & manajemen owner
-│   │   ├── KasirController.php              # POS & transaksi kasir
-│   │   ├── KapsterController.php            # [BARU] Dashboard & antrean kapster
-│   │   ├── CustomerController.php           # [BARU] Katalog & display antrean
-│   │   ├── BarberController.php             # CRUD data kapster
-│   │   ├── ServiceController.php            # CRUD layanan & tarif
-│   │   ├── TransactionController.php        # Checkout POS & struk
-│   │   └── PayrollController.php            # Laporan komisi
-│   ├── Models/
-│   │   ├── User.php, Barber.php, Service.php
-│   │   ├── Transaction.php, TransactionItem.php
-│   │   └── Queue.php                        # [BARU] Model antrean pelanggan
-│   └── Services/
-│       ├── PayrollService.php
-│       ├── QueueService.php                 # [BARU] Logika antrean
-│       └── ReceiptService.php               # [BARU] Generasi struk digital
-├── database/migrations/                     # Laravel Migrations (bukan DDL manual)
-├── resources/views/
-│   ├── owner/, kasir/                       # View per peran
-│   ├── kapster/                             # [BARU] dashboard.blade.php, queue.blade.php
-│   └── customer/                            # [BARU] catalog.blade.php, display.blade.php, receipt.blade.php
-├── routes/web.php                           # Semua route dengan RBAC middleware
-├── docs/
-│   ├── requirements.md                      # Kebutuhan fungsional & tech stack
-│   ├── SRS.md                               # Software Requirements Specification
-│   └── arsitektur.md                        # Arsitektur sistem & ERD
-└── README.md
-```
+## License
 
----
-
-## 📚 Dokumentasi Proyek
-
-| Dokumen | Deskripsi |
-|---------|-----------|
-| [requirements.md](docs/requirements.md) | Kebutuhan fungsional per peran & tech stack |
-| [SRS.md](docs/SRS.md) | Spesifikasi kebutuhan perangkat lunak (IEEE 830) |
-| [arsitektur.md](docs/arsitektur.md) | Arsitektur MVC, ERD, routing, & alur data |
-
----
-
-## 🔐 Akses Web & Akun Login (Laravel 11.x)
-
-Buka di browser:
-👉 **[http://localhost/BARKAD/public/](http://localhost/BARKAD/public/)** *(atau via `php artisan serve` di `http://127.0.0.1:8000`)*
-
-Halaman login telah dilengkapi tombol **1-Klik Demo**:
-
-| Role | Email | Password | Hak Akses |
-|---|---|---|---|
-| **Owner** | `owner@barberos.local` | `password123` | Akses Penuh: Ubah Harga, Komisi, Kapster, Stok, Laporan Omset |
-| **Kasir** | `cashier@barberos.local` | `password123` | Akses POS Kasir, Cetak Struk, Antrean Pelanggan |
-| **Kapster** | `rian@barberos.local` / `doni@barberos.local` / `eko@barberos.local` | `password123` | Dashboard Komisi Personal (F-KAP-01) & Antrean Job (F-KAP-02) |
-| **Pelanggan** | *(Tanpa Login)* | — | Ambil Nomor Antrean Mandiri (F-CUS-01), Live Tracker (F-CUS-02), Katalog (F-CUS-03) |
-
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
