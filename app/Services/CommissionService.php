@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+/**
+ * Layanan perhitungan komisi kapster dan ringkasan payroll.
+ */
 class CommissionService
 {
     /**
