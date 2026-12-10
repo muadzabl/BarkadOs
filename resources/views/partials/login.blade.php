@@ -18,7 +18,7 @@
                 <label class="block text-xs font-medium text-slate-400 mb-1.5">Email</label>
                 <div class="relative">
                     <i data-lucide="mail" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-em-600 pointer-events-none"></i>
-                    <input type="email" id="login-email" value="kadir@gmail.com" required
+                    <input type="email" id="login-email" required
                         class="input-field pl-9" placeholder="email@domain.com">
                 </div>
             </div>
@@ -26,7 +26,7 @@
                 <label class="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
                 <div class="relative">
                     <i data-lucide="lock" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-em-600 pointer-events-none"></i>
-                    <input type="password" id="login-password" value="password123" required
+                    <input type="password" id="login-password" required
                         class="input-field pl-9" placeholder="••••••••">
                 </div>
             </div>
