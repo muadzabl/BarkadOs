@@ -7,16 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0a0e1a;
-  --bg2: #0f1628;
-  --card: #131d35;
-  --border: rgba(255,255,255,0.07);
-  --gold: #f5c842;
-  --gold2: #ffd900;
-  --green: #22c55e;
+  --bg: #07100d;
+  --bg2: #0b1812;
+  --card: #111f18;
+  --border: rgba(52,211,153,0.10);
+  --gold: #34d399;
+  --gold2: #6ee7b7;
+  --green: #10b981;
   --blue: #3b82f6;
   --slate: #94a3b8;
-  --white: #f1f5f9;
+  --white: #e2e8f0;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
@@ -29,7 +29,7 @@ body {
 
 /* ── HEADER ── */
 .header {
-  background: linear-gradient(135deg, #0f1628 0%, #1a2540 100%);
+  background: #0b1812;
   border-bottom: 1px solid var(--border);
   padding: 14px 28px;
   display: flex;
@@ -38,10 +38,10 @@ body {
 }
 .header-logo { display:flex; align-items:center; gap:14px; }
 .logo-icon {
-  width:48px; height:48px; border-radius:14px;
-  background: linear-gradient(135deg,#f5c842,#ff9800);
+  width:48px; height:48px; border-radius:12px;
+  background: #10b981;
   display:flex; align-items:center; justify-content:center;
-  font-size:22px; font-weight:900; color:#000;
+  font-size:22px; font-weight:900; color:#022c1a;
 }
 .logo-text { font-size:22px; font-weight:900; letter-spacing:-0.5px; }
 .logo-sub { font-size:11px; color:var(--slate); font-weight:500; letter-spacing:1.5px; }
@@ -74,7 +74,7 @@ body {
   font-size:13px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; color:var(--slate);
 }
 .section-title::before { content:''; width:4px; height:16px; border-radius:2px; background:var(--gold); }
-.section-count { font-size:11px; font-weight:700; color:var(--gold); background:rgba(245,200,66,.12); border:1px solid rgba(245,200,66,.2); border-radius:20px; padding:3px 10px; }
+.section-count { font-size:11px; font-weight:700; color:var(--gold); background:rgba(16,185,129,.12); border:1px solid rgba(52,211,153,.22); border-radius:20px; padding:3px 10px; }
 
 /* ── CHAIRS GRID ── */
 .chairs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
@@ -94,7 +94,7 @@ body {
   background: linear-gradient(90deg,transparent,rgba(255,255,255,0.05),transparent);
   transition: background .3s;
 }
-.chair-card.active::before { background: linear-gradient(90deg,var(--gold),#ff9800); }
+.chair-card.active::before { background: linear-gradient(90deg,#10b981,#34d399); }
 .chair-card.called { animation: chairPulse 0.8s ease 3; border-color:rgba(245,200,66,0.5); }
 @keyframes chairPulse { 0%,100%{ box-shadow:none; } 50%{ box-shadow:0 0 30px rgba(245,200,66,0.4); } }
 
@@ -104,7 +104,7 @@ body {
   font-size:10px; font-weight:700; letter-spacing:0.5px; padding:3px 10px;
   border-radius:20px; text-transform:uppercase;
 }
-.chair-status.serving { background:rgba(245,200,66,0.15); color:var(--gold); border:1px solid rgba(245,200,66,0.3); animation:status-pulse 2s infinite; }
+.chair-status.serving { background:rgba(16,185,129,0.14); color:var(--gold); border:1px solid rgba(52,211,153,0.3); animation:status-pulse 2s infinite; }
 .chair-status.idle    { background:rgba(148,163,184,0.1); color:var(--slate); border:1px solid rgba(148,163,184,0.15); }
 @keyframes status-pulse { 0%,100%{ opacity:1; } 50%{ opacity:.6; } }
 
@@ -139,7 +139,7 @@ body {
 }
 @keyframes callZoom { from{transform:scale(.5);opacity:0;} to{transform:scale(1);opacity:1;} }
 .call-label { font-size:14px; font-weight:700; color:var(--slate); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
-.call-number { font-family:'JetBrains Mono',monospace; font-size:120px; font-weight:700; color:var(--gold); line-height:1; text-shadow:0 0 60px rgba(245,200,66,0.5); animation:numberFlash 0.6s ease 3; }
+.call-number { font-family:'JetBrains Mono',monospace; font-size:120px; font-weight:700; color:var(--gold); line-height:1; text-shadow:0 0 40px rgba(16,185,129,0.35); animation:numberFlash 0.6s ease 3; }
 @keyframes numberFlash { 0%,100%{opacity:1;} 50%{opacity:.4;} }
 .call-name    { font-size:28px; font-weight:800; color:var(--white); margin-top:10px; }
 .call-sub     { font-size:14px; color:var(--slate); margin-top:8px; }
