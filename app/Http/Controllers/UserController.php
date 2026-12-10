@@ -42,9 +42,7 @@ class UserController extends Controller
             'role' => $role,
         ]);
 
-        if ($role === 'kapster') {
-            Barber::firstOrCreate(['name' => $name], ['status' => 'active']);
-        }
+        Barber::firstOrCreate(['name' => $name], ['status' => 'active']);
 
         return $this->apiResponse(true, 'Pengguna baru berhasil ditambahkan.', [
             'id' => $user->id,
