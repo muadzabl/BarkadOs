@@ -11,6 +11,11 @@ if (!is_dir('/tmp/views')) {
     mkdir('/tmp/views', 0755, true);
 }
 
+// Pastikan Laravel mendeteksi HTTPS di balik proxy Vercel
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
+    $_SERVER['HTTPS'] = 'on';
+}
+
 // Pastikan Laravel tidak menganggap /api sebagai subfolder base URL
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';

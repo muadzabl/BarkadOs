@@ -254,7 +254,7 @@ class QueueController extends Controller
             $lastHash = '';
             // php artisan serve (cli-server) di Windows berjalan single-thread;
             // kirim snapshot lalu tutup agar tidak memblokir request POST/GET lain.
-            $isCliServer = PHP_SAPI === 'cli-server';
+            $isCliServer = PHP_SAPI === 'cli-server' || (bool) getenv('VERCEL');
             $maxLoops = $isCliServer ? 1 : 600;
             $loop = 0;
 
