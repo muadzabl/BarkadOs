@@ -11,4 +11,8 @@ if (!is_dir('/tmp/views')) {
     mkdir('/tmp/views', 0755, true);
 }
 
+// Pastikan Laravel tidak menganggap /api sebagai subfolder base URL
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 require __DIR__ . '/../public/index.php';
