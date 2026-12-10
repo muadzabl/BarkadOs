@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Barber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BarberController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Barber::query();
+        $query = Barber::query()->whereExists(function ($sub) {
+            $sub->select(DB::raw(1))
+                ->from('users')
+                ->whereColumn('users.name', 'barbers.name');
+        });
         if ($request->query('status') === 'active') {
             $query->where('status', 'active')->orderBy('name');
         } else {
