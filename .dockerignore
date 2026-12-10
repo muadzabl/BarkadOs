@@ -1,0 +1,6 @@
+/vendor
+/node_modules
+/.git
+/.env
+/storage/*.key
+/Dokumentasi_Project_BARDIR.docx
