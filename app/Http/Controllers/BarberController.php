@@ -14,7 +14,10 @@ class BarberController extends Controller
         $query = Barber::query()->whereExists(function ($sub) {
             $sub->select(DB::raw(1))
                 ->from('users')
-                ->whereColumn('users.name', 'barbers.name');
+                ->where(function ($w) {
+                    $w->whereColumn('users.name', 'barbers.name')
+                        ->orWhereColumn('users.barber_id', 'barbers.id');
+                });
         });
         if ($request->query('status') === 'active') {
             $query->where('status', 'active')->orderBy('name');
