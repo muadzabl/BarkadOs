@@ -119,7 +119,16 @@ class UserController extends Controller
             return $this->apiResponse(false, 'Anda tidak dapat menghapus akun Anda sendiri.', null, 400);
         }
 
-        User::where('id', $id)->delete();
+        try {
+            User::where('id', $id)->delete();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return $this->apiResponse(
+                false,
+                'Pengguna tidak dapat dihapus karena masih memiliki riwayat transaksi atau log stok.',
+                null,
+                400
+            );
+        }
 
         return $this->apiResponse(true, 'Pengguna berhasil dihapus.');
     }
