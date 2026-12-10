@@ -35,14 +35,15 @@ class UserController extends Controller
             return $this->apiResponse(false, 'Email sudah terdaftar. Gunakan email lain.', null, 400);
         }
 
+        $barber = Barber::firstOrCreate(['name' => $name], ['status' => 'active']);
+
         $user = User::create([
             'name' => $name,
             'email' => $email,
             'password' => Hash::make($password),
             'role' => $role,
+            'barber_id' => $barber->id,
         ]);
-
-        Barber::firstOrCreate(['name' => $name], ['status' => 'active']);
 
         return $this->apiResponse(true, 'Pengguna baru berhasil ditambahkan.', [
             'id' => $user->id,
