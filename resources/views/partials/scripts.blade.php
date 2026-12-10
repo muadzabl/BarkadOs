@@ -224,6 +224,22 @@
         document.getElementById('login-password').value = pwd;
     }
 
+    let selectedLoginRole = '';
+
+    function selectLoginRole(role) {
+        selectedLoginRole = selectedLoginRole === role ? '' : role;
+        const baseClasses = {
+            owner: 'text-xs font-semibold py-2 px-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-400 hover:bg-amber-500/20 transition flex items-center justify-center gap-1.5',
+            kasir: 'text-xs font-semibold py-2 px-3 rounded-lg bg-em-500/10 border border-em-500/25 text-em-400 hover:bg-em-500/20 transition flex items-center justify-center gap-1.5',
+            kapster: 'text-xs font-semibold py-2 px-3 rounded-lg bg-em-500/10 border border-em-500/25 text-em-400 hover:bg-em-500/20 transition flex items-center justify-center gap-1.5',
+        };
+        const activeClass = 'text-xs font-semibold py-2 px-3 rounded-lg bg-white border border-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
+        ['owner', 'kasir', 'kapster'].forEach(r => {
+            const btn = document.getElementById('role-btn-' + r);
+            if (btn) btn.className = (selectedLoginRole === r) ? activeClass : baseClasses[r];
+        });
+    }
+
     async function handleLogin(e) {
         e.preventDefault();
         const email = document.getElementById('login-email').value;
@@ -232,7 +248,7 @@
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
+                body: JSON.stringify({ email, password, role: selectedLoginRole })
             });
             const result = await res.json();
             if (result.success) {

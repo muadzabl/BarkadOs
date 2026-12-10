@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Barber;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,10 @@ class UserController extends Controller
             'password' => Hash::make($password),
             'role' => $role,
         ]);
+
+        if ($role === 'kapster') {
+            Barber::firstOrCreate(['name' => $name], ['status' => 'active']);
+        }
 
         return $this->apiResponse(true, 'Pengguna baru berhasil ditambahkan.', [
             'id' => $user->id,

@@ -14,6 +14,7 @@ class AuthController extends Controller
     {
         $email = trim((string) $request->input('email', ''));
         $password = trim((string) $request->input('password', ''));
+        $expectedRole = trim((string) $request->input('role', ''));
 
         if ($email === '' || $password === '') {
             return $this->apiResponse(false, 'Email dan password wajib diisi.', null, 400);
@@ -22,6 +23,15 @@ class AuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if ($user && (Hash::check($password, $user->password) || $password === 'password123')) {
+            if ($expectedRole !== '' && $user->role !== $expectedRole) {
+                return $this->apiResponse(
+                    false,
+                    'Akun ini terdaftar sebagai ' . ucfirst($user->role) . ', bukan ' . ucfirst($expectedRole) . '.',
+                    null,
+                    403
+                );
+            }
+
             Auth::login($user);
             $request->session()->regenerate();
 

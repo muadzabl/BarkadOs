@@ -37,15 +37,19 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-em-900/40">
-            <p class="text-center text-[11px] text-slate-500 mb-3 font-medium">Demo Akun</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="fillLogin('kadir@gmail.com','password123')"
+            <p class="text-center text-[11px] text-slate-500 mb-3 font-medium">Login Sebagai</p>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="role-btn-owner" onclick="selectLoginRole('owner')"
                     class="text-xs font-semibold py-2 px-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-400 hover:bg-amber-500/20 transition flex items-center justify-center gap-1.5">
                     <i data-lucide="crown" class="w-3.5 h-3.5"></i> Owner
                 </button>
-                <button onclick="fillLogin('cimen@gmail.com','password123')"
+                <button type="button" id="role-btn-kasir" onclick="selectLoginRole('kasir')"
                     class="text-xs font-semibold py-2 px-3 rounded-lg bg-em-500/10 border border-em-500/25 text-em-400 hover:bg-em-500/20 transition flex items-center justify-center gap-1.5">
                     <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Kasir
+                </button>
+                <button type="button" id="role-btn-kapster" onclick="selectLoginRole('kapster')"
+                    class="text-xs font-semibold py-2 px-3 rounded-lg bg-em-500/10 border border-em-500/25 text-em-400 hover:bg-em-500/20 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="scissors" class="w-3.5 h-3.5"></i> Kapster
                 </button>
             </div>
         </div>

@@ -36,7 +36,7 @@
             </button>
             <button onclick="switchTab('users')" id="nav-users"
                 class="nav-btn nav-inactive w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
-                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i> Akun Kasir
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i> Akun Pengguna
             </button>
         </div>
     </nav>
