@@ -14,5 +14,6 @@ if (!is_dir('/tmp/views')) {
 // Pastikan Laravel tidak menganggap /api sebagai subfolder base URL
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
+unset($_SERVER['ORIG_SCRIPT_NAME']);
 
 require __DIR__ . '/../public/index.php';
