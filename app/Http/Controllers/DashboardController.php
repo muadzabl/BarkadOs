@@ -16,28 +16,34 @@ class DashboardController extends Controller
         $currentYear = now()->year;
 
         if ($user->role === 'kapster') {
-            return $this->kapsterDashboard((int) ($user->barber_id ?? 0), $today, (int) $currentYear);
+            $barberIds = DB::table('barbers')
+                ->where('id', (int) ($user->barber_id ?? 0))
+                ->orWhere('name', $user->name)
+                ->pluck('id')
+                ->all();
+
+            return $this->kapsterDashboard($barberIds, $today, (int) $currentYear);
         }
 
         return $this->fullDashboard($today, (int) $currentYear);
     }
 
-    private function kapsterDashboard(int $barberId, string $today, int $currentYear): JsonResponse
+    private function kapsterDashboard(array $barberIds, string $today, int $currentYear): JsonResponse
     {
-        if (!$barberId) {
+        if (empty($barberIds)) {
             return $this->apiResponse(false, 'Akun kapster belum terhubung ke data barber. Hubungi owner.', null, 403);
         }
 
         $myToday = DB::table('transaction_details as td')
             ->join('transactions as t', 'td.transaction_id', '=', 't.id')
-            ->where('td.barber_id', $barberId)
+            ->whereIn('td.barber_id', $barberIds)
             ->whereDate('t.created_at', $today)
             ->selectRaw('COUNT(td.id) as service_count, COALESCE(SUM(td.barber_commission_amount), 0) as my_commission, COALESCE(SUM(td.service_price), 0) as my_gross')
             ->first();
 
         $dailyData = DB::table('transaction_details as td')
             ->join('transactions as t', 'td.transaction_id', '=', 't.id')
-            ->where('td.barber_id', $barberId)
+            ->whereIn('td.barber_id', $barberIds)
             ->where('t.created_at', '>=', now()->subDays(13)->startOfDay())
             ->selectRaw("DATE(t.created_at) as period_key, DATE_FORMAT(t.created_at, '%d %b') as label, COUNT(td.id) as service_count, COALESCE(SUM(td.barber_commission_amount), 0) as my_commission")
             ->groupByRaw("DATE(t.created_at), DATE_FORMAT(t.created_at, '%d %b')")
@@ -46,7 +52,7 @@ class DashboardController extends Controller
 
         $monthlyData = DB::table('transaction_details as td')
             ->join('transactions as t', 'td.transaction_id', '=', 't.id')
-            ->where('td.barber_id', $barberId)
+            ->whereIn('td.barber_id', $barberIds)
             ->whereYear('t.created_at', $currentYear)
             ->selectRaw("DATE_FORMAT(t.created_at, '%Y-%m') as period_key, DATE_FORMAT(t.created_at, '%b %Y') as label, COUNT(td.id) as service_count, COALESCE(SUM(td.barber_commission_amount), 0) as my_commission")
             ->groupByRaw("DATE_FORMAT(t.created_at, '%Y-%m'), DATE_FORMAT(t.created_at, '%b %Y')")
@@ -55,7 +61,7 @@ class DashboardController extends Controller
 
         $yearlyData = DB::table('transaction_details as td')
             ->join('transactions as t', 'td.transaction_id', '=', 't.id')
-            ->where('td.barber_id', $barberId)
+            ->whereIn('td.barber_id', $barberIds)
             ->selectRaw('CAST(YEAR(t.created_at) AS CHAR) as period_key, CAST(YEAR(t.created_at) AS CHAR) as label, COUNT(td.id) as service_count, COALESCE(SUM(td.barber_commission_amount), 0) as my_commission')
             ->groupByRaw('YEAR(t.created_at), CAST(YEAR(t.created_at) AS CHAR)')
             ->orderBy('period_key')
@@ -63,7 +69,7 @@ class DashboardController extends Controller
 
         $myQueue = DB::table('queue as q')
             ->leftJoin('services as s', 'q.service_id', '=', 's.id')
-            ->where('q.barber_id', $barberId)
+            ->whereIn('q.barber_id', $barberIds)
             ->whereDate('q.created_at', $today)
             ->select('q.*', 's.name as service_name')
             ->orderBy('q.queue_number')
