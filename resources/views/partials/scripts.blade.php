@@ -224,6 +224,15 @@
         document.getElementById('login-password').value = pwd;
     }
 
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.innerHTML = `<i data-lucide="${isPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+    }
+
     let selectedLoginRole = '';
 
     function selectLoginRole(role) {

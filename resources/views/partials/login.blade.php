@@ -27,7 +27,12 @@
                 <div class="relative">
                     <i data-lucide="lock" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-em-600 pointer-events-none"></i>
                     <input type="password" id="login-password" required
-                        class="input-field pl-9" placeholder="••••••••">
+                        class="input-field pl-9 pr-10" placeholder="••••••••">
+                    <button type="button" onclick="togglePasswordVisibility('login-password', this)"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-em-400 transition"
+                        title="Lihat / Sembunyikan Password">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </div>
             <button type="submit" class="btn-primary w-full justify-center py-3">
