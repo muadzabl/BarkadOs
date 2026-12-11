@@ -72,6 +72,28 @@
         </div>
     </div>
 
+    <!-- ── Kinerja Pribadi Owner (Owner + Kapster) ── -->
+    <div id="owner-kapster-strip" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="card p-4 flex items-center justify-between">
+            <div>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Kinerja Saya Hari Ini</span>
+                <p class="text-lg font-extrabold text-white mt-0.5"><span id="owner-my-services">0</span> <span class="text-xs font-normal text-slate-400">Layanan</span></p>
+            </div>
+            <div class="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/15 flex items-center justify-center">
+                <i data-lucide="scissors" class="w-4 h-4 text-sky-400"></i>
+            </div>
+        </div>
+        <div class="card p-4 flex items-center justify-between">
+            <div>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Komisi Pribadi Saya</span>
+                <p class="text-lg font-extrabold text-violet-400 font-mono mt-0.5" id="owner-my-commission">Rp 0</p>
+            </div>
+            <div class="w-9 h-9 rounded-lg bg-violet-500/10 border border-violet-500/15 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4 text-violet-400"></i>
+            </div>
+        </div>
+    </div>
+
     <!-- ── KPI Cards: KAPSTER (hanya kinerja pribadi) ── -->
     <div id="kpi-kapster" class="hidden grid grid-cols-2 gap-3">
         <div class="card p-4">

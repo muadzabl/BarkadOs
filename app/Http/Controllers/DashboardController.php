@@ -25,7 +25,7 @@ class DashboardController extends Controller
             return $this->kapsterDashboard($barberIds, $today, (int) $currentYear);
         }
 
-        return $this->fullDashboard($today, (int) $currentYear);
+        return $this->fullDashboard($today, (int) $currentYear, $user);
     }
 
     private function kapsterDashboard(array $barberIds, string $today, int $currentYear): JsonResponse
@@ -91,7 +91,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function fullDashboard(string $today, int $currentYear): JsonResponse
+    private function fullDashboard(string $today, int $currentYear, $user): JsonResponse
     {
         $todayStats = DB::table('transactions')
             ->whereDate('created_at', $today)
@@ -169,8 +169,33 @@ class DashboardController extends Controller
             return $arr;
         })->values();
 
+        $myKapster = null;
+        if ($user && $user->role === 'owner') {
+            $ownerBarberIds = DB::table('barbers')
+                ->where('id', (int) ($user->barber_id ?? 0))
+                ->orWhere('name', $user->name)
+                ->pluck('id')
+                ->all();
+
+            if (!empty($ownerBarberIds)) {
+                $ownerStats = DB::table('transaction_details as td')
+                    ->join('transactions as t', 'td.transaction_id', '=', 't.id')
+                    ->whereIn('td.barber_id', $ownerBarberIds)
+                    ->whereDate('t.created_at', $today)
+                    ->selectRaw('COUNT(td.id) as service_count, COALESCE(SUM(td.barber_commission_amount), 0) as my_commission')
+                    ->first();
+                $myKapster = [
+                    'service_count' => (int) ($ownerStats->service_count ?? 0),
+                    'my_commission' => (float) ($ownerStats->my_commission ?? 0),
+                ];
+            } else {
+                $myKapster = ['service_count' => 0, 'my_commission' => 0];
+            }
+        }
+
         return $this->apiResponse(true, 'Data dashboard berhasil dimuat.', [
             'mode' => 'full',
+            'my_kapster' => $myKapster,
             'summary' => [
                 'today_customers' => (int) ($todayStats->total_customers ?? 0),
                 'today_gross_revenue' => $todayRevenue,

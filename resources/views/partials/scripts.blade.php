@@ -515,6 +515,8 @@
                 if (posBtn)     posBtn.classList.add('hidden');
                 // Tampilkan elemen kapster
                 if (kpiKapster) kpiKapster.classList.remove('hidden');
+                const ownerKapStrip = document.getElementById('owner-kapster-strip');
+                if (ownerKapStrip) ownerKapStrip.classList.add('hidden');
                 if (kapQueue)   kapQueue.classList.remove('hidden');
                 if (chartSub)   chartSub.textContent = 'Kinerja & komisi pribadi';
                 // Update label grafik untuk kapster
@@ -573,6 +575,17 @@
                 if (cashEl)  cashEl.innerText  = formatRp(pb.cash || 0);
                 if (qrisEl)  qrisEl.innerText  = formatRp(pb.qris || 0);
                 if (otherEl) otherEl.innerText = formatRp((pb.transfer || 0) + (pb.debit || 0));
+
+                const ownerKapStrip = document.getElementById('owner-kapster-strip');
+                if (ownerKapStrip) {
+                    if (data.my_kapster) {
+                        ownerKapStrip.classList.remove('hidden');
+                        document.getElementById('owner-my-services').innerText   = data.my_kapster.service_count ?? 0;
+                        document.getElementById('owner-my-commission').innerText = formatRp(data.my_kapster.my_commission ?? 0);
+                    } else {
+                        ownerKapStrip.classList.add('hidden');
+                    }
+                }
 
                 const bc = document.getElementById('barber-cards-container');
                 if (!data.barber_performances.length) {
