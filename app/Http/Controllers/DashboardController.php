@@ -129,6 +129,14 @@ class DashboardController extends Controller
                 'td.barber_id'
             )
             ->where('b.status', 'active')
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('users')
+                    ->where(function ($w) {
+                        $w->whereColumn('users.name', 'b.name')
+                            ->orWhereColumn('users.barber_id', 'b.id');
+                    });
+            })
             ->selectRaw('b.id, b.name, COUNT(td.id) as service_count, COALESCE(SUM(td.barber_commission_amount), 0) as total_commission, COALESCE(SUM(td.service_price), 0) as gross_revenue')
             ->groupBy('b.id', 'b.name')
             ->orderByDesc('service_count')

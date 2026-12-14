@@ -325,6 +325,8 @@
         const isOwner = currentUser.role === 'owner';
         if (ownerSection) ownerSection.style.display = isOwner ? '' : 'none';
         mobOwnerItems.forEach(el => el.style.display = isOwner ? '' : 'none');
+        const navPayroll = document.getElementById('nav-payroll');
+        if (navPayroll) navPayroll.style.display = (currentUser.role === 'kasir') ? 'none' : '';
         updateClock();
     }
 
@@ -787,24 +789,74 @@
             const data = result.data;
             cachedPayrollData = data;
 
+            // Ringkasan Penghasilan Owner per rentang tanggal
+            const ownerSumEl = document.getElementById('payroll-owner-summary');
+            if (ownerSumEl) {
+                if (data.owner_summary) {
+                    const os = data.owner_summary;
+                    ownerSumEl.classList.remove('hidden');
+                    ownerSumEl.innerHTML = `
+                        <div class="card p-3.5">
+                            <p class="text-[10px] text-slate-500 uppercase font-semibold">Pelanggan</p>
+                            <p class="text-lg font-extrabold text-white mt-0.5">${os.total_customers}</p>
+                        </div>
+                        <div class="card p-3.5">
+                            <p class="text-[10px] text-slate-500 uppercase font-semibold">Omset Kotor</p>
+                            <p class="text-lg font-extrabold text-amber-400 font-mono mt-0.5">${formatRp(os.total_gross_revenue)}</p>
+                        </div>
+                        <div class="card p-3.5">
+                            <p class="text-[10px] text-slate-500 uppercase font-semibold">Komisi Kapster</p>
+                            <p class="text-lg font-extrabold text-violet-400 font-mono mt-0.5">${formatRp(os.total_commission)}</p>
+                        </div>
+                        <div class="card p-3.5">
+                            <p class="text-[10px] text-slate-500 uppercase font-semibold">Kas Barber (5%)</p>
+                            <p class="text-lg font-extrabold text-sky-400 font-mono mt-0.5">${formatRp(os.total_kas_barber)}</p>
+                        </div>
+                        <div class="card p-3.5 col-span-2 sm:col-span-1">
+                            <p class="text-[10px] text-slate-500 uppercase font-semibold">Bersih Owner</p>
+                            <p class="text-lg font-extrabold text-em-400 font-mono mt-0.5">${formatRp(os.total_net_owner)}</p>
+                        </div>
+                    `;
+                } else {
+                    ownerSumEl.classList.add('hidden');
+                    ownerSumEl.innerHTML = '';
+                }
+            }
+
             // Summary cards
             cardsEl.innerHTML = (data.summary || []).map(b => `
-                <div class="card p-4">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-xl bg-em-800/40 border border-em-700/30 text-em-300 flex items-center justify-center font-bold text-sm">
-                            ${b.barber_name.substring(0,2).toUpperCase()}
+                <div class="card p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-em-800/40 border border-em-700/30 text-em-300 flex items-center justify-center font-bold text-sm">
+                                ${b.barber_name.substring(0,2).toUpperCase()}
+                            </div>
+                            <div>
+                                <p class="font-semibold text-white text-sm">${b.barber_name}</p>
+                                <p class="text-xs text-slate-500">${b.service_count} layanan (${b.performance_percentage ?? 0}%)</p>
+                            </div>
                         </div>
-                        <div>
-                            <p class="font-semibold text-white text-sm">${b.barber_name}</p>
-                            <p class="text-xs text-slate-500">${b.service_count} layanan</p>
-                        </div>
+                        <button onclick="openBarberReportModal(${b.barber_id})" class="btn-ghost text-[11px] py-1.5 px-2.5" title="Lihat Rincian Kinerja">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Rincian
+                        </button>
                     </div>
-                    <div class="flex justify-between text-xs">
-                        <span class="text-slate-500">Total Komisi</span>
-                        <span class="font-bold text-violet-400">${formatRp(b.total_commission)}</span>
+                    <div class="space-y-1 pt-2 border-t border-em-900/20 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Komisi Kotor</span>
+                            <span class="font-semibold text-slate-200">${formatRp(b.total_commission)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Kas Barber / Darurat (5%)</span>
+                            <span class="font-semibold text-rose-400">- ${formatRp(b.kas_deduction || 0)}</span>
+                        </div>
+                        <div class="flex justify-between pt-1 border-t border-em-900/15">
+                            <span class="text-slate-300 font-semibold">Komisi Bersih</span>
+                            <span class="font-bold text-em-400">${formatRp(b.net_commission ?? b.total_commission)}</span>
+                        </div>
                     </div>
                 </div>
             `).join('');
+            if (window.lucide) lucide.createIcons();
 
             // Detail rows
             const details = data.details || data.job_details || [];
@@ -823,6 +875,102 @@
                 </tr>
             `).join('');
         } catch (e) { tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-rose-400 text-xs">Gagal memuat payroll.</td></tr>`; }
+    }
+
+    function openBarberReportModal(barberId) {
+        if (!cachedPayrollData || !cachedPayrollData.summary) return;
+        const barber = cachedPayrollData.summary.find(b => Number(b.barber_id) === Number(barberId));
+        if (!barber) return;
+        const details = (cachedPayrollData.details || cachedPayrollData.job_details || []).filter(
+            d => d.barber_name === barber.barber_name
+        );
+        const start = cachedPayrollData.filter?.start_date || '-';
+        const end   = cachedPayrollData.filter?.end_date || '-';
+
+        document.getElementById('br-modal-title').innerText = `Rincian Kinerja — ${barber.barber_name}`;
+        document.getElementById('br-modal-period').innerText = `Periode: ${start} s/d ${end}`;
+        document.getElementById('br-modal-stats').innerHTML = `
+            <div class="p-3 rounded-xl bg-bg-deep border border-em-900/25">
+                <p class="text-[10px] text-slate-500 uppercase">Layanan</p>
+                <p class="text-sm font-bold text-white mt-0.5">${barber.service_count} (${barber.performance_percentage ?? 0}%)</p>
+            </div>
+            <div class="p-3 rounded-xl bg-bg-deep border border-em-900/25">
+                <p class="text-[10px] text-slate-500 uppercase">Komisi Kotor</p>
+                <p class="text-sm font-bold text-slate-200 mt-0.5">${formatRp(barber.total_commission)}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-bg-deep border border-em-900/25">
+                <p class="text-[10px] text-slate-500 uppercase">Kas Barber (5%)</p>
+                <p class="text-sm font-bold text-rose-400 mt-0.5">- ${formatRp(barber.kas_deduction || 0)}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-bg-deep border border-em-900/25">
+                <p class="text-[10px] text-slate-500 uppercase">Komisi Bersih</p>
+                <p class="text-sm font-bold text-em-400 mt-0.5">${formatRp(barber.net_commission ?? barber.total_commission)}</p>
+            </div>
+        `;
+        const tbody = document.getElementById('br-modal-details');
+        tbody.innerHTML = details.length ? details.map(d => `
+            <tr>
+                <td class="py-2 pr-3 text-slate-400">${d.created_at}</td>
+                <td class="py-2 pr-3 font-mono text-em-500">${d.transaction_code}</td>
+                <td class="py-2 pr-3 text-slate-200">${d.service_name}</td>
+                <td class="py-2 text-right text-slate-300">${formatRp(d.service_price)}</td>
+                <td class="py-2 text-right font-semibold text-em-400">${formatRp(d.commission_amount || d.barber_commission_amount || 0)}</td>
+            </tr>
+        `).join('') : `<tr><td colspan="5" class="text-center py-6 text-slate-500">Tidak ada rincian layanan pada periode ini.</td></tr>`;
+
+        document.getElementById('br-modal-print-btn').onclick = () => printBarberReport(barberId);
+        openModal('barberReportModal');
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function printBarberReport(barberId) {
+        if (!cachedPayrollData || !cachedPayrollData.summary) return;
+        const barber = cachedPayrollData.summary.find(b => Number(b.barber_id) === Number(barberId));
+        if (!barber) return;
+        const details = (cachedPayrollData.details || cachedPayrollData.job_details || []).filter(
+            d => d.barber_name === barber.barber_name
+        );
+        const start = cachedPayrollData.filter?.start_date || '-';
+        const end   = cachedPayrollData.filter?.end_date || '-';
+        const win = window.open('', '_blank', 'width=420,height=680');
+        if (!win) { showToast('Popup diblokir browser. Izinkan popup untuk mencetak.', 'error'); return; }
+        win.document.write(`
+            <html><head><title>Nota Kinerja - ${barber.barber_name}</title>
+            <style>
+                body { font-family: monospace; font-size: 12px; color: #111; padding: 16px; max-width: 360px; margin: 0 auto; }
+                h2 { margin: 0 0 2px; font-size: 16px; text-align: center; }
+                .sub { text-align: center; font-size: 11px; color: #555; margin-bottom: 12px; }
+                .line { border-top: 1px dashed #999; margin: 8px 0; }
+                .row { display: flex; justify-content: space-between; margin: 4px 0; }
+                .bold { font-weight: bold; }
+                table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11px; }
+                th, td { text-align: left; padding: 3px 0; }
+                th.r, td.r { text-align: right; }
+            </style></head><body>
+            <h2>BARDIR BARBERSHOP</h2>
+            <div class="sub">NOTA KINERJA & KOMISI KAPSTER<br>Periode: ${start} s/d ${end}</div>
+            <div class="line"></div>
+            <div class="row"><span>Kapster</span><span class="bold">${barber.barber_name}</span></div>
+            <div class="row"><span>Total Pelanggan/Layanan</span><span class="bold">${barber.service_count} (${barber.performance_percentage ?? 0}%)</span></div>
+            <div class="row"><span>Omset Dihasilkan</span><span>${formatRp(barber.gross_revenue || 0)}</span></div>
+            <div class="line"></div>
+            <div class="row"><span>Komisi Kotor</span><span>${formatRp(barber.total_commission)}</span></div>
+            <div class="row"><span>Potongan Kas Barber (5%)</span><span>- ${formatRp(barber.kas_deduction || 0)}</span></div>
+            <div class="row bold" style="font-size:13px;margin-top:6px;"><span>KOMISI BERSIH</span><span>${formatRp(barber.net_commission ?? barber.total_commission)}</span></div>
+            <div class="line"></div>
+            <div class="bold" style="margin-bottom:4px;">Rincian Layanan (${details.length}):</div>
+            <table>
+                <thead><tr><th>Layanan</th><th class="r">Komisi</th></tr></thead>
+                <tbody>
+                    ${details.length ? details.map(d => `<tr><td>${d.service_name}<br><small style="color:#666">${d.created_at}</small></td><td class="r">${formatRp(d.commission_amount || d.barber_commission_amount || 0)}</td></tr>`).join('') : '<tr><td colspan="2">Tidak ada rincian.</td></tr>'}
+                </tbody>
+            </table>
+            <div class="line"></div>
+            <div class="sub" style="margin-top:10px;">Dicetak: ${new Date().toLocaleString('id-ID')}</div>
+            <script>window.onload = function(){ window.print(); };<\/script>
+            </body></html>
+        `);
+        win.document.close();
     }
 
     // ── Services CRUD ──
@@ -1091,6 +1239,7 @@
                     await fetch('/api/auth/me');
                 } catch (_) {}
             }
+            await loadCatalogs();
 
             closeModal('userModal');
             loadUsersCRUD();

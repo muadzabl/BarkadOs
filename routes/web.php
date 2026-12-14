@@ -36,7 +36,7 @@ Route::get('/api/queue/events', [QueueController::class, 'events']);
 // Endpoint Terautentikasi (Owner, Kasir, Kapster)
 Route::middleware('role')->prefix('api')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
-    Route::get('/payroll', [PayrollController::class, 'index']);
+    Route::get('/payroll', [PayrollController::class, 'index'])->middleware('role:owner,kapster');
 
     Route::get('/transactions', [TransactionController::class, 'index']);
     Route::get('/transactions/{id}', [TransactionController::class, 'show'])->whereNumber('id');

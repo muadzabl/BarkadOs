@@ -10,9 +10,19 @@ class PayrollController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $user = $request->user();
         $startDate = $request->query('start') ?? $request->query('start_date') ?? now()->startOfMonth()->toDateString();
         $endDate = $request->query('end') ?? $request->query('end_date') ?? now()->toDateString();
         $barberId = $request->filled('barber_id') ? (int) $request->query('barber_id') : null;
+
+        $kapsterBarberIds = null;
+        if ($user && $user->role === 'kapster') {
+            $kapsterBarberIds = DB::table('barbers')
+                ->where('id', (int) ($user->barber_id ?? 0))
+                ->orWhere('name', $user->name)
+                ->pluck('id')
+                ->all();
+        }
 
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)) {
             $startDate = now()->startOfMonth()->toDateString();
@@ -28,6 +38,14 @@ class PayrollController extends Controller
 
         $summaryQuery = DB::table('barbers as b')
             ->leftJoinSub($subDetails, 'td', 'b.id', '=', 'td.barber_id')
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('users')
+                    ->where(function ($w) {
+                        $w->whereColumn('users.name', 'b.name')
+                            ->orWhereColumn('users.barber_id', 'b.id');
+                    });
+            })
             ->selectRaw('
                 b.id,
                 b.id as barber_id,
@@ -46,7 +64,9 @@ class PayrollController extends Controller
             ->orderByDesc('total_commission')
             ->orderByDesc('service_count');
 
-        if ($barberId) {
+        if ($kapsterBarberIds !== null) {
+            $summaryQuery->whereIn('b.id', $kapsterBarberIds ?: [0]);
+        } elseif ($barberId) {
             $summaryQuery->where('b.id', $barberId);
         } else {
             $summaryQuery->where('b.status', 'active');
@@ -70,11 +90,49 @@ class PayrollController extends Controller
             ->orderByDesc('t.created_at')
             ->orderByDesc('td.id');
 
-        if ($barberId) {
+        if ($kapsterBarberIds !== null) {
+            $detailsQuery->whereIn('b.id', $kapsterBarberIds ?: [0]);
+        } elseif ($barberId) {
             $detailsQuery->where('b.id', $barberId);
         }
 
         $details = $detailsQuery->get();
+        $summaryRows = $summaryQuery->get();
+        $totalAllServices = (int) $summaryRows->sum('service_count');
+
+        $summary = $summaryRows->map(function ($row) use ($totalAllServices) {
+            $totalCommission = (float) ($row->total_commission ?? 0);
+            $grossRevenue = (float) ($row->gross_revenue ?? 0);
+            $serviceCount = (int) ($row->service_count ?? 0);
+            $kasDeduction = round($totalCommission * 0.05);
+            $netCommission = $totalCommission - $kasDeduction;
+
+            $row->kas_deduction = $kasDeduction;
+            $row->net_commission = $netCommission;
+            $row->performance_percentage = $totalAllServices > 0 ? round(($serviceCount / $totalAllServices) * 100, 1) : 0;
+            $row->commission_rate_percentage = $grossRevenue > 0 ? round(($totalCommission / $grossRevenue) * 100, 1) : 0;
+
+            return $row;
+        });
+
+        $ownerSummary = null;
+        if ($user && $user->role === 'owner') {
+            $txStats = DB::table('transactions')
+                ->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate])
+                ->selectRaw('COUNT(*) as total_customers, COALESCE(SUM(total_amount), 0) as total_gross_revenue')
+                ->first();
+            $totalGross = (float) ($txStats->total_gross_revenue ?? 0);
+            $totalCommAll = (float) $summary->sum('total_commission');
+            $totalKasAll = (float) $summary->sum('kas_deduction');
+
+            $ownerSummary = [
+                'total_customers' => (int) ($txStats->total_customers ?? 0),
+                'total_gross_revenue' => $totalGross,
+                'total_commission' => $totalCommAll,
+                'total_kas_barber' => $totalKasAll,
+                'total_net_owner' => $totalGross - $totalCommAll,
+            ];
+        }
 
         return $this->apiResponse(true, 'Data payroll & komisi berhasil dimuat.', [
             'filter' => [
@@ -82,7 +140,8 @@ class PayrollController extends Controller
                 'end_date' => $endDate,
                 'barber_id' => $barberId,
             ],
-            'summary' => $summaryQuery->get(),
+            'owner_summary' => $ownerSummary,
+            'summary' => $summary,
             'details' => $details,
             'job_details' => $details,
         ]);

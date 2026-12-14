@@ -1,4 +1,4 @@
-﻿<div id="receiptModal" class="modal-overlay">
+<div id="receiptModal" class="modal-overlay">
     <div class="modal-box modal-box-md">
         <div id="printable-receipt-area" class="receipt-paper p-6 font-receipt text-xs space-y-3">
             <div class="text-center border-b border-dashed border-slate-300 pb-3">
@@ -25,8 +25,10 @@
                 <p class="text-[9px] text-slate-500 font-semibold tracking-wider">LEMBO ADE</p>
             </div>
         </div>
-        <div class="p-3 border-t border-em-900/25 flex justify-between items-center no-print bg-[#0f1c16]">
-            <button onclick="closeModal('receiptModal')" class="btn-ghost text-xs">Tutup</button>
+        <div class="p-3 border-t border-em-900/25 flex justify-between items-center gap-2 no-print bg-[#0f1c16]">
+            <button onclick="closeModal('receiptModal')" class="btn-ghost text-xs flex items-center gap-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Simpan Saja
+            </button>
             <button onclick="printReceiptDirect()" class="btn-primary text-xs">
                 <i data-lucide="printer" class="w-4 h-4"></i> Cetak Struk
             </button>
