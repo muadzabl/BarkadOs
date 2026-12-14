@@ -1,4 +1,4 @@
-﻿<!-- ======= KAPSTER ======= -->
+<!-- ======= KAPSTER ======= -->
 <section id="view-barbers" class="tab-view space-y-4 fade-in">
     <div class="flex items-center justify-between">
         <div>
